@@ -143,6 +143,9 @@ public class FuckSableMixinConfigPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith("OffThreadKeyQueryGuardMixin")) {
             return isModLoaded("createdieselgenerators");
         }
+        if (mixinClassName.endsWith("ClassicPeripheralsFirmwareSyncFixMixin")) {
+            return isModLoaded("classicperipherals");
+        }
         if (mixinClassName.endsWith("WorldHeightOverrideMixin")) {
             // 该 mixin 拦截的是每个方块查询都会调用的 getMaxBuildHeight/getMinBuildHeight，
             // 默认关闭时不应付出任何热路径开销，因此按配置文件决定是否应用。

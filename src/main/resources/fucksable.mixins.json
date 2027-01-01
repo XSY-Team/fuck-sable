@@ -45,7 +45,8 @@
     "LevelDestroyBlockGuardMixin",
     "WorldHeightOverrideMixin",
     "SubLevelStorageRegionCacheSyncMixin",
-    "BlockGetterRayLengthGuardMixin"
+    "BlockGetterRayLengthGuardMixin",
+    "ClassicPeripheralsFirmwareSyncFixMixin"
   ],
   "client": [
     "EffortlessParticleFixMixin",

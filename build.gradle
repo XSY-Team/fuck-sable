@@ -64,6 +64,8 @@ dependencies {
     compileOnly files("libs/create-aeronautics-bundled-1.21.1-1.2.1.jar")
     // ScalableLux 依赖（用于 ScalableLuxCompatMixin，运行时可选）
     compileOnly files("libs/ScalableLux-neoforge-0.3.0-alpha.0.8-all.jar")
+    // Classic Peripherals 依赖（用于 ClassicPeripheralsFirmwareSyncFixMixin，运行时可选）
+    compileOnly files("libs/classicperipherals-neoforge-1.21.1-0.7.0b5.jar")
 }
 
 // 配置资源处理

@@ -2,6 +2,12 @@
 
 All notable changes to FuckSable will be documented in this file.
 
+## [1.8.2] - 2027-01-02
+
+### 新增修复 / New Fixes
+
+- **Classic Peripherals 固件同步掉线修复 / Classic Peripherals firmware sync disconnect fix**: 新增 `classicperipherals-firmware-sync-fix` 双端修复项。Classic Peripherals 的 `firmware` 物品组件使用 `ByteBufCodecs.STRING_UTF8`（上限 32767 字符），而固件以 Base64 存储、flash/update 允许最多 256 KiB 原始固件，超过约 24573 字节后 Base64 字符串长度超过 32767，物品同步编解码失败并导致掉线。修复方式：拦截 `ModRegistry$DataComponents` 的组件注册，把 `firmware` 组件的网络编解码器替换为放宽到 512 KiB 字节的长字符串编解码器（线格式不变；关闭修复项时回退原版 `ByteBufCodecs.STRING_UTF8`）。**需要客户端和服务端都安装 FuckSable 才能同步超大固件。**/ Added the `classicperipherals-firmware-sync-fix` dual-side fix. Classic Peripherals' `firmware` item component uses `ByteBufCodecs.STRING_UTF8` (32767-character limit), but firmware is stored as Base64 and flash/update accepts up to 256 KiB raw firmware; beyond ~24573 bytes the Base64 string exceeds 32767 characters and item synchronization fails, causing a disconnect. Fix: intercepts `ModRegistry$DataComponents` component registration and replaces the `firmware` component's network codec with an extended UTF-8 string codec (up to 512 KiB bytes, same wire format; falls back to vanilla `ByteBufCodecs.STRING_UTF8` when disabled). **Both client and server must have FuckSable installed to sync large firmware.**
+
 ## [1.8.1] - 2027-01-01
 
 ### Bug 修复 / Bug Fixes

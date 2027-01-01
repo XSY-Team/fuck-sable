@@ -27,7 +27,7 @@ import java.util.Set;
 @Mod(FuckSable.MOD_ID)
 public class FuckSable {
     public static final String MOD_ID = "fucksable";
-    public static final String VERSION = "1.8.1";
+    public static final String VERSION = "1.8.2";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static FuckSableConfig config;
@@ -152,6 +152,9 @@ public class FuckSable {
         FixRegistry.register("cdg-offthread-tooltip-fix",
             "Fixes client crash when Create Diesel Generators' Entity Filter item is indexed by the creative search tree: EntityFilterItem.appendHoverText calls Create's AllKeys.shiftDown() -> InputConstants.isKeyDown() -> GLFW.glfwGetKey() on a background thread, triggering an off-thread GLFW error. Returns false for off-render-thread key queries instead of touching GLFW",
             true, Set.of("createdieselgenerators"), FixEntry.Side.CLIENT);
+        FixRegistry.register("classicperipherals-firmware-sync-fix",
+            "Fixes disconnect when a Classic Peripherals CPU satellite holds firmware larger than ~24 KiB: the FIRMWARE data component uses ByteBufCodecs.STRING_UTF8 whose 32767-character limit is exceeded by the Base64-encoded firmware (flash/update allows up to 256 KiB). Replaces the component's network codec with an extended UTF-8 string codec (up to 512 KiB bytes) while keeping the same wire format. Requires FuckSable on BOTH client and server for large firmware to sync",
+            true, Set.of("classicperipherals"), FixEntry.Side.BOTH);
 
         // === Vista 兼容修复 ===
         FixRegistry.register("vista-camera-chunk-fix",
