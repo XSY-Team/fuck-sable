@@ -27,7 +27,7 @@ import java.util.Set;
 @Mod(FuckSable.MOD_ID)
 public class FuckSable {
     public static final String MOD_ID = "fucksable";
-    public static final String VERSION = "1.7.25";
+    public static final String VERSION = "1.8.1";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static FuckSableConfig config;
@@ -149,6 +149,9 @@ public class FuckSable {
         FixRegistry.register("effortless-particle-fix",
             "Fixes Effortless client crash when interacting with Sable physics structures by skipping particle generation for unloaded chunks (Plot storage area coordinates)",
             true, Set.of("effortless", "sable"), FixEntry.Side.CLIENT);
+        FixRegistry.register("cdg-offthread-tooltip-fix",
+            "Fixes client crash when Create Diesel Generators' Entity Filter item is indexed by the creative search tree: EntityFilterItem.appendHoverText calls Create's AllKeys.shiftDown() -> InputConstants.isKeyDown() -> GLFW.glfwGetKey() on a background thread, triggering an off-thread GLFW error. Returns false for off-render-thread key queries instead of touching GLFW",
+            true, Set.of("createdieselgenerators"), FixEntry.Side.CLIENT);
 
         // === Vista 兼容修复 ===
         FixRegistry.register("vista-camera-chunk-fix",

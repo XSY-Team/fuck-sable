@@ -1,3 +1,32 @@
+## v1.8.1
+
+### Youer/Paper 服务端启动崩溃修复 / Youer/Paper Server Startup Crash Fix (Issue #33, #34)
+
+Youer/Paper 的 `BlockGetter` 带有 `clip(ClipContext, BlockPos)` 等重载，`BlockGetterRayLengthGuardMixin` 原先的 `@Inject(method = "clip")` 会匹配到错误重载并导致启动阶段 `InvalidInjectionException`。现已改为显式描述符 `clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;`，并设置 `require = 0` 避免其他服务端分支再次因目标差异崩溃。
+
+Youer/Paper's `BlockGetter` adds overloads such as `clip(ClipContext, BlockPos)`. `BlockGetterRayLengthGuardMixin` previously used `@Inject(method = "clip")`, which matched the wrong overload and crashed startup with `InvalidInjectionException`. The injection now uses the explicit descriptor `clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;` with `require = 0`, preventing similar startup failures on other server forks.
+
+### Create Diesel Generators 创造搜索提示崩溃修复 / Create Diesel Generators Creative Search Tooltip Crash Fix
+
+新增客户端修复项 `cdg-offthread-tooltip-fix`：`SessionSearchTrees.updateCreativeTooltips` 会在后台线程调用物品 Tooltip，而 Create Diesel Generators 的 `EntityFilterItem.appendHoverText` 在该线程通过 `AllKeys.shiftDown()` → `InputConstants.isKeyDown()` → `GLFW.glfwGetKey()` 查询按键，触发非渲染线程 GLFW 错误导致客户端崩溃。修复后 `InputConstants.isKeyDown` 在非渲染线程直接返回 `false`，不调用 GLFW；该修复仅在加载 `createdieselgenerators` 时启用。
+
+Added the client fix `cdg-offthread-tooltip-fix`: `SessionSearchTrees.updateCreativeTooltips` calls item tooltips on a background thread, where Create Diesel Generators' `EntityFilterItem.appendHoverText` queries keys via `AllKeys.shiftDown()` → `InputConstants.isKeyDown()` → `GLFW.glfwGetKey()`, triggering an off-render-thread GLFW error and crashing the client. `InputConstants.isKeyDown` now returns `false` on non-render threads without calling GLFW; enabled only when `createdieselgenerators` is loaded.
+
+### 其他 / Other
+
+- README 方向调整：FS 从“专门修 Sable 的 mod”逐步转向累积补丁集合，后续可能收录与 Sable 无关的修复项。
+- README direction updated: FS is gradually shifting from a Sable-only fix mod to a growing patch collection that may include fixes unrelated to Sable.
+- 同步 `FuckSable.VERSION` 为 `1.8.1`（此前为 `1.7.25`）。
+- Synced `FuckSable.VERSION` to `1.8.1` (previously `1.7.25`).
+
+### 兼容性 / Compatibility
+
+- Sable 1.x 和 2.x / Sable 1.x and 2.x
+- NeoForge 1.21.1
+- Mohist/Youer 混合服务端 / Mohist/Youer hybrid servers
+- ScalableLux（光照优化）兼容 / ScalableLux (lighting optimization) compatible
+- c2me 兼容 / c2me compatible
+
 ## v1.7.25
 
 ### 测试功能标记机制 / Experimental Fix Tagging Mechanism

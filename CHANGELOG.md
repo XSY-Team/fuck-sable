@@ -2,6 +2,17 @@
 
 All notable changes to FuckSable will be documented in this file.
 
+## [1.8.1] - 2027-01-01
+
+### Bug 修复 / Bug Fixes
+
+- **Youer/Paper 服务端启动崩溃修复（Issue #33, #34）/ Youer/Paper server startup crash fix (Issue #33, #34)**: 修复 `BlockGetterRayLengthGuardMixin` 在 Youer/Paper 混合服务端上启动崩溃的问题。Youer/Paper 的 `BlockGetter` 额外定义了 `clip(ClipContext, BlockPos)`、`clip(ClipContext, Predicate)` 等重载，原先的 `@Inject(method = "clip")` 未指定描述符，Mixin 匹配到了带 `BlockPos` 的重载并在 apply 阶段抛出 `InvalidInjectionException`，导致服务端无法启动。现将注入目标显式限定为 `clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;`，并加上 `require = 0` 防止其他服务端分支因目标方法差异再次启动失败。/ Fixed `BlockGetterRayLengthGuardMixin` crashing Youer/Paper hybrid servers at startup. Youer/Paper's `BlockGetter` adds overloads such as `clip(ClipContext, BlockPos)` and `clip(ClipContext, Predicate)`; the previous `@Inject(method = "clip")` had no descriptor, so Mixin matched the `BlockPos` overload and threw `InvalidInjectionException` during apply, preventing startup. The injection now targets `clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;` explicitly, with `require = 0` so other server forks cannot crash on target differences.
+- **Create Diesel Generators 创造搜索提示崩溃修复 / Create Diesel Generators creative search tooltip crash fix**: 新增 `cdg-offthread-tooltip-fix` 客户端修复项。原版 `SessionSearchTrees.updateCreativeTooltips` 会在后台线程构建创造模式搜索索引并调用物品 Tooltip；Create Diesel Generators 的 `EntityFilterItem.appendHoverText` 在该线程调用 Create 的 `AllKeys.shiftDown()` → `InputConstants.isKeyDown()` → `GLFW.glfwGetKey()`，触发非渲染线程 GLFW 错误并导致客户端崩溃。修复方式：`InputConstants.isKeyDown` 在非渲染线程直接返回 `false`，不再触碰 GLFW；仅在加载 `createdieselgenerators` 时应用。/ Added the `cdg-offthread-tooltip-fix` client fix. Vanilla `SessionSearchTrees.updateCreativeTooltips` builds the creative search index on a background thread and calls item tooltips; Create Diesel Generators' `EntityFilterItem.appendHoverText` calls Create's `AllKeys.shiftDown()` → `InputConstants.isKeyDown()` → `GLFW.glfwGetKey()` on that thread, triggering an off-render-thread GLFW error and crashing the client. Fix: `InputConstants.isKeyDown` returns `false` on non-render threads without touching GLFW; only applied when `createdieselgenerators` is loaded.
+
+### 变更 / Changes
+
+- **README 方向调整 / README direction update**: FS 的定位从“专门修 Sable 的 mod”调整为“从修复 Sable 起步的累积补丁集合”；后续可能收录与 Sable 无关的可复现修复项。同时将 `FuckSable.VERSION` 同步为 `1.8.1`（此前停留在 `1.7.25`）。/ FS's positioning changed from "a Sable-only fix mod" to "a growing patch collection that started as a Sable fix mod"; future updates may include reproducible fixes unrelated to Sable. Also synced `FuckSable.VERSION` to `1.8.1` (previously left at `1.7.25`).
+
 ## [1.7.25] - 2026-08-10
 
 ### 变更 / Changes

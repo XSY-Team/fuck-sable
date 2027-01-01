@@ -38,11 +38,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <p>
  * 优先级说明：必须低于 Sable 的 1100（本 mixin 用 1000），否则注入会被 Sable 的
  * {@code @Overwrite} 整体覆盖。全局配置里的 1500 会被 {@code @Mixin} 注解上的 priority 覆盖。
+ * <p>
+ * 兼容性说明：不能只写 {@code method = "clip"}。Youer/Paper 的 {@code BlockGetter} 额外定义了
+ * {@code clip(ClipContext, BlockPos)}、{@code clip(ClipContext, Predicate)} 等重载，
+ * 不带描述符的写法可能匹配到错误的重载，导致 Mixin 在启动阶段抛出
+ * {@code InvalidInjectionException}（Issue #33/#34）。这里显式指定单参数
+ * {@code clip(ClipContext)} 的描述符，并用 {@code require = 0} 保证在所有版本上都不会因为
+ * 找不到目标方法而让游戏/服务端启动失败。
  */
 @Mixin(value = BlockGetter.class, priority = 1000)
 public interface BlockGetterRayLengthGuardMixin {
 
-    @Inject(method = "clip", at = @At("HEAD"), cancellable = true)
+    @Inject(
+        method = "clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;",
+        at = @At("HEAD"),
+        cancellable = true,
+        require = 0
+    )
     default void fucksable$guardAgainstRunawayRay(ClipContext context, CallbackInfoReturnable<BlockHitResult> cir) {
         if (!FixRegistry.isEnabled("clip-ray-length-guard")) return;
 

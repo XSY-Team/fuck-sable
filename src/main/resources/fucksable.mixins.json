@@ -50,7 +50,8 @@
   "client": [
     "EffortlessParticleFixMixin",
     "AltitudeSensorRenderNpeFixMixin",
-    "TickStallWatcherMixin"
+    "TickStallWatcherMixin",
+    "OffThreadKeyQueryGuardMixin"
   ],
   "injectors": {
     "defaultRequire": 1

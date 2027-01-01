@@ -4,12 +4,11 @@
 
 # F**kSable
 
-> 一个专门修 Sable 的 mod / A mod that fixes Sable
-> 因为 Sable 的作者挖坑不填，我来填 / Because Sable's author left holes, I'm filling them
+> 一个从修复 Sable 起步的累积补丁集合 / A growing patch collection that started as a Sable fix mod
 
-Sable 是个让 Minecraft 方块物理化的 mod，想法很酷。但 Rust + Java 的缝合架构嘛……你懂的。这个 mod 的存在就是为了补那些能让服务器血压直接拉满的洞。
+FuckSable 最初是为了修复 Sable 在服务端和客户端上引发的崩溃与兼容性问题而诞生的。Sable 本身已经修掉了相当多的崩溃与不兼容，继续只做“专门修 Sable 的 mod”的实际价值正在慢慢下降。因此从后续版本开始，FS 的范围不再局限于 Sable：只要是在实际整合包/服务端中遇到、能够稳定复现、适合用统一注入框架处理的崩溃修复、兼容补丁和稳定性改进，都可能被逐步收录进来。FS 可能会慢慢变成一个持续累积的补丁集合，其中既包含与 Sable 相关的修复，也包含与 Sable 毫无关系的修复。名字里的 Sable 是历史遗留，不代表当前所有修复项都只针对 Sable。
 
-Sable is a Minecraft mod that adds physics to blocks — a cool concept. But the Rust + Java hybrid architecture... you know the drill. This mod exists to patch the holes that'll send your server's blood pressure through the roof.
+FuckSable started as a mod for fixing crashes and compatibility problems caused by Sable on servers and clients. Sable itself has now fixed a large number of those crashes and incompatibilities, so the value of staying a Sable-only fix mod is fading. Starting from later updates, FS is no longer limited to Sable: any reproducible crash fix, compatibility patch, or stability improvement we actually encounter in real modpacks/servers that fits the shared injection framework may be accumulated here over time. FS may gradually become a growing patch collection containing both Sable-related fixes and fixes with nothing to do with Sable. The Sable in the name is historical and does not mean every fix targets Sable.
 
 ---
 
@@ -41,9 +40,9 @@ For production environments, choose thoroughly tested releases. If you encounter
 
 ## 修复项 / Fixes
 
-默认全开，可通过配置文件单独关闭。依赖其他 mod 的修复项，缺 mod 会自动禁用。少数修复项因涉及前置依赖关系或基于 bug 的玩法，默认关闭（见下表标注）。
+默认全开，可通过配置文件单独关闭。依赖其他 mod 的修复项，缺 mod 会自动禁用。少数修复项因涉及前置依赖关系或基于 bug 的玩法，默认关闭（见下表标注）。部分早期针对 Sable 的修复项可能已被 Sable 上游修复覆盖，不再需要时可在配置中关闭。
 
-Enabled by default, can be disabled individually via config. Fixes that depend on other mods auto-disable if the mod is missing. A few fixes are disabled by default due to prerequisite dependencies or bug-based gameplay (see notes in the table below).
+Enabled by default, can be disabled individually via config. Fixes that depend on other mods auto-disable if the mod is missing. A few fixes are disabled by default due to prerequisite dependencies or bug-based gameplay (see notes in the table below). Some early Sable fixes may already be covered by upstream Sable and can be disabled in config if no longer needed.
 
 ### Sable 核心修复 / Core Fixes
 
@@ -82,6 +81,7 @@ Enabled by default, can be disabled individually via config. Fixes that depend o
 | `create-train-detach-nulledge-guard` | Create | 防止 `TrackGraph.removeNode` 触发 `Train.detachFromTracks` 时因 `TravellingPoint.edge` 为 null 导致服务器崩溃：跳过 edge 为 null 的点而非抛出 NPE。/ Prevents server crash when `TrackGraph.removeNode` triggers `Train.detachFromTracks` with null `TravellingPoint.edge`: skips points with null edge instead of throwing NPE. |
 | `frogport-extract-limit` | Create | 防止洼港（FrogportBlockEntity）`lazyTick` 从超大相邻库存拉取物品时服务器卡死：当 IItemHandler 槽位数超过 256 时跳过 `ItemHelper.extract`，每 60 秒告警一次。/ Prevents server freeze when FrogportBlockEntity `lazyTick` pulls items from oversized adjacent inventories: skips `ItemHelper.extract` when IItemHandler slot count exceeds 256, logs once per 60s. |
 | `effortless-particle-fix` | Effortless, Sable | 修 Effortless 对着 Sable 物理结构操作时客户端崩溃。Sable 射线检测返回 Plot 存储区域的远端坐标，Effortless 用该坐标生成粒子时客户端未加载该区块导致崩溃。修复方式：跳过未加载区块的粒子生成。/ Fixes Effortless client crash when interacting with Sable physics structures. Sable raycasting returns Plot storage area coordinates (distant chunks), Effortless uses these to generate particles but the client hasn't loaded those chunks. Fix: skip particle generation for unloaded chunks. |
+| `cdg-offthread-tooltip-fix` | Create Diesel Generators | 修 Create Diesel Generators 的实体过滤器在创造模式搜索索引后台线程构建物品提示时崩溃：`EntityFilterItem.appendHoverText` 在后台线程调用 `AllKeys.shiftDown()` → `InputConstants.isKeyDown()` → `GLFW.glfwGetKey()`，触发 GLFW 非渲染线程错误。修复方式：`InputConstants.isKeyDown` 在非渲染线程直接返回 false，不调用 GLFW。/ Fixes client crash when Create Diesel Generators' Entity Filter item is indexed by the creative search tree: `EntityFilterItem.appendHoverText` calls `AllKeys.shiftDown()` → `InputConstants.isKeyDown()` → `GLFW.glfwGetKey()` on a background thread, triggering an off-thread GLFW error. Fix: `InputConstants.isKeyDown` returns false on non-render threads without touching GLFW. |
 | `vista-camera-chunk-fix` | Vista, Sable | 修 Vista 摄像头区块加载与 Sable 物理结构不兼容：ViewFinder 在物理结构上时，其坐标是 SubLevel 内部坐标，Vista 用该坐标在主世界 force-load 区块导致 TPS 掉 0 和无限加载循环。修复方式：force-load 前将坐标投影到主世界坐标。/ Fixes Vista camera chunk loading incompatibility with Sable physics structures: when ViewFinder is on a physics structure, its coordinates are SubLevel-internal, Vista force-loads wrong chunks in the overworld causing TPS drop and infinite loading loops. Fix: project coordinates to world coordinates before force-loading. |
 | `sable-scalablelux-incompat-bypass` | Sable | 绕过 Sable 的 `neoforge.mods.toml` 中对 ScalableLux 的 `type = "incompatible"` 声明，防止 NeoForge ModSorter 在启动阶段直接拒绝加载。fs 启动时自动写入 `fml.toml` 的 `[dependencyOverrides]` 配置。**默认关闭** —— 是 `scalablelux-compat` 的前置项，需先启用并重启。/ Bypasses Sable's `type = "incompatible"` declaration against ScalableLux in `neoforge.mods.toml`, preventing NeoForge ModSorter from aborting startup. fs auto-writes the `[dependencyOverrides]` config to `fml.toml` on startup. **Disabled by default** — prerequisite for `scalablelux-compat`, must enable and restart first. |
 | `scalablelux-compat` | ScalableLux, Sable | 修 ScalableLux 存在时 Sable SubLevel 光照完全失效：ScalableLux 清空了主世界 `LevelLightEngine` 的 `blockEngine`/`skyEngine` 字段，导致 Sable 误判 SubLevel 无方块光、无天空光。拦截 `ServerLevelPlot` 构造函数中的 `new LevelLightEngine(...)` 调用，通过 `StarLightInterface` 重新计算正确的光照参数。**依赖 `sable-scalablelux-incompat-bypass`**。/ Fixes Sable SubLevel lighting being completely disabled when ScalableLux is installed: ScalableLux clears the `blockEngine`/`skyEngine` fields of the main world `LevelLightEngine`, causing Sable to misjudge SubLevel as having no block light and no sky light. Intercepts `new LevelLightEngine(...)` in `ServerLevelPlot` constructor, recalculates correct light parameters via `StarLightInterface`. **Depends on `sable-scalablelux-incompat-bypass`**. |
@@ -200,23 +200,25 @@ command:
 
 **Q: 为什么不写单独的 mod 逐个修复，而是全部打包在一起？**
 
-**A:** 因为我讨厌为了修复几个问题还要到处找补丁、一个个安装、反复排查冲突。
+**A:** 因为我讨厌为了修复几个问题还要到处找补丁、一个个安装、反复排查冲突；而且 FS 正在逐渐变成一个持续累积的补丁集合，统一入口比维护一堆零碎小 mod 省事得多。
 
 **Q: Why not write separate mods for each fix?**
 
-**A:** Because I'm tired of hunting down patches, installing them one by one, and debugging conflicts just to fix a few issues.
+**A:** Because I'm tired of hunting down patches, installing them one by one, and debugging conflicts just to fix a few issues. And since FS is gradually becoming an accumulating patch collection, one unified entry point is much less hassle than maintaining a pile of tiny mods.
 
 **FuckSable 是全部打包：**
 - 一个 mod，一次安装，所有修复同时生效
 - 每一个修复都在真实服务端环境测试过，不是纸上谈兵
 - 配置文件可以单独开关，不需要就不开
 - 不用记这个 bug 归哪个 mod 管，一个命令全看见
+- 修复项不限于 Sable，后续遇到的其他可复现问题也会按同样方式收录
 
 **FuckSable is all-in-one:**
 - One mod, one installation, all fixes work together
 - Every fix has been tested on a real server environment, not just theory
 - Config file lets you toggle individual fixes on/off
 - No need to remember which bug belongs to which mod — one command shows everything
+- Fixes are not limited to Sable; other reproducible problems encountered later will be added the same way
 
 简单说就是：**省事**。
 
@@ -224,23 +226,19 @@ Simply put: **Less hassle**.
 
 ---
 
-## 吐槽 / Rant
+## 关于 Sable 与项目方向 / About Sable & Project Direction
 
-Sable 的 Rust + Java 架构本身不是问题。问题在于两边几乎都没有错误处理：
+FS 诞生于 Sable 早期版本问题较多的时期，很多修复项针对的是当时的崩溃和不兼容。随着 Sable 持续更新，其中相当一部分问题已经被上游处理。FS 会保留这些修复项（可单独关闭），但不会再把“补丁 Sable”当作唯一目标。
 
-Sable's Rust + Java architecture isn't the problem. The problem is the near-total lack of error handling on both sides:
+FuckSable was born when early Sable versions had many stability issues, and many fixes target the crashes and incompatibilities of that time. As Sable keeps updating, a significant portion of those problems have been handled upstream. FS will keep these fixes (each can be toggled off), but patching Sable is no longer its only goal.
 
-- Rust 侧 panic → 直接带走 JVM / Rust-side panic → directly takes down JVM
-- Java 侧对 Rust 返回值校验 ≈ 不存在 / Java-side validation of Rust return values ≈ nonexistent
-- 服务端引用客户端类？这不是边缘 case，是专用服务器一启动就崩的程度 / Server referencing client classes? Not edge cases, they crash dedicated servers at startup
+未来的 FS 更接近一个“实际遇到就记录/修复”的补丁集合：能稳定复现、适合统一注入、不会引入明显副作用的问题，才值得进入默认修复列表。可能会有越来越多与 Sable 毫无关系的修复项出现在这里，这是预期中的方向变化。
 
-依赖管理也是一坨屎：API 类散落在各种包路径下 —— `SubLevelContainerHolder` 在 `mixinterface.plot` 而不是 `api.sublevel`，`JOMLConversion` 在 `companion.math`。你永远猜不到下一个类在哪个包里。
+Going forward FS is closer to a patch collection built from problems actually encountered: only issues that are reproducible, fit the shared injection framework, and do not introduce obvious side effects belong in the default fix list. More and more fixes unrelated to Sable may appear here — that is an expected change in direction.
 
-Dependency management is also a mess: API classes scattered across random package paths — `SubLevelContainerHolder` in `mixinterface.plot` instead of `api.sublevel`, `JOMLConversion` in `companion.math`. You never know where the next class will be hiding.
+**但话说回来**，方块物理化这个想法确实很酷。希望 Sable 继续稳定下去，也希望 FS 能在更多地方帮上忙。
 
-**但话说回来**，方块物理化这个想法确实很酷。只是希望作者能多花点时间在稳定性上，而不是只追求功能。
-
-**But that said**, the idea of block physics is indeed really cool. I just wish the author would spend more time on stability instead of just chasing features.
+**But that said**, the idea of block physics is indeed really cool. We hope Sable keeps getting more stable, and that FS can be useful in more places too.
 
 ---
 
